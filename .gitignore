@@ -1,0 +1,12 @@
+# File konfigurasi rahasia
+config.php
+
+# Database / backup
+*.sql
+
+# Log
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
