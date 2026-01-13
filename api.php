@@ -2,6 +2,15 @@
 require "config.php";
 header("Content-Type: application/json; charset=utf-8");
 
+// If $_POST is empty, try to get data from JSON body
+if (empty($_POST)) {
+    $input = file_get_contents("php://input");
+    $data = json_decode($input, true);
+    if (is_array($data)) {
+        $_POST = array_merge($_POST, $data);
+    }
+}
+
 $action = $_GET["action"] ?? ($_POST["action"] ?? "");
 
 /* ============================================================
@@ -172,7 +181,7 @@ if ($action === "update") {
 ============================================================ */
 if ($action === "close_now") {
 
-    $id = $_POST["id"] ?? null;
+    $id = $_POST["id"] ?? ($_GET["id"] ?? null);
 
     if (!$id) {
         echo json_encode(["error"=>"missing id"]);

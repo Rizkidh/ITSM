@@ -31,10 +31,25 @@ if ($mode === "daily") {
 
 } elseif ($mode === "weekly") {
 
-    $week = $_GET["week"];
-    $year = substr($week, 0, 4);
-    $weekNum = substr($week, 6, 2);
-    $where = "YEAR(created_at)='$year' AND WEEK(created_at,1)='$weekNum'";
+    $weekNum = $_GET["week_num"];
+    $month = $_GET["week_month"];
+    $year = $_GET["week_year"];
+
+    if ($weekNum == 1) {
+        $startDay = 1; $endDay = 7;
+    } elseif ($weekNum == 2) {
+        $startDay = 8; $endDay = 14;
+    } elseif ($weekNum == 3) {
+        $startDay = 15; $endDay = 21;
+    } else {
+        $startDay = 22; 
+        $endDay = date('t', strtotime("$year-$month-01"));
+    }
+
+    $startStr = sprintf("%04d-%02d-%02d", $year, $month, $startDay);
+    $endStr = sprintf("%04d-%02d-%02d", $year, $month, $endDay);
+
+    $where = "DATE(created_at) BETWEEN '$startStr' AND '$endStr'";
 
 } elseif ($mode === "monthly") {
 
@@ -52,7 +67,7 @@ if ($mode === "daily") {
 }
 
 /* Query data */
-$stmt = $pdo->query("SELECT * FROM tickets WHERE $where ORDER BY id ASC");
+$stmt = $pdo->query("SELECT * FROM tickets WHERE $where ORDER BY created_at ASC");
 $rows = $stmt->fetchAll();
 
 /* File CSV */
@@ -64,6 +79,9 @@ header("Content-Disposition: attachment; filename=$filename");
 
 /* Output buffer */
 $output = fopen("php://output", "w");
+
+/* Add BOM for Excel UTF-8 compatibility */
+fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
 /* Header kolom CSV */
 fputcsv($output, [
